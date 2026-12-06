@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 import type { TimeOfDay } from "@/config";
 import type { ViewerMode } from "@/store";
 import { useStore } from "@/store";
-import { Eye, Footprints, Moon, Sun, Sunset } from "lucide-react";
+import { downloadSchematic } from "@/lib/download";
+import { Download, Eye, Footprints, Moon, Sun, Sunset } from "lucide-react";
 
 const VIEWER_MODES: { value: ViewerMode; icon: typeof Eye }[] = [
   { value: "orbit", icon: Eye },
@@ -15,6 +16,7 @@ export function ViewerToolbar() {
   const setTimeOfDay = useStore((s) => s.setTimeOfDay);
   const viewerMode = useStore((s) => s.viewerMode);
   const setViewerMode = useStore((s) => s.setViewerMode);
+  const activeSessionId = useStore((s) => s.activeSessionId);
 
   const iconToggleClassName =
     "text-white/70 hover:text-white hover:bg-white/10 data-pressed:bg-white/20 data-pressed:text-white border-0 rounded-md px-2.5 py-2";
@@ -78,6 +80,22 @@ export function ViewerToolbar() {
           );
         })}
       </div>
+
+      {activeSessionId && (
+        <>
+          <div className="w-px h-5 bg-white/15" />
+
+          <button
+            type="button"
+            onClick={() => downloadSchematic(activeSessionId)}
+            className="p-2 rounded-md text-white/70 hover:text-white hover:bg-white/10 transition-all hover:cursor-pointer"
+            aria-label="Download .schem"
+            title="Download .schem"
+          >
+            <Download className="size-4" />
+          </button>
+        </>
+      )}
     </div>
   );
 }
