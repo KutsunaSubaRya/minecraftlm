@@ -9,9 +9,10 @@ from pathlib import Path
 from app.api.models import SessionResponse
 from app.services.event_buffer import get_buffer
 from app.services.file_ops import get_file_service
+from app.services.schematic import structure_to_schem
 from app.services.session import SessionService
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 
 router = APIRouter()
 
@@ -152,6 +153,35 @@ async def get_structure(session_id: str):
         raise HTTPException(
             status_code=500, detail=f"Error reading structure: {str(e)}"
         )
+
+
+@router.get("/sessions/{session_id}/schem")
+async def download_schematic(session_id: str):
+    """
+    Download the generated structure as a Sponge Schematic (.schem) file,
+    usable with WorldEdit (//schem load) or Litematica.
+    """
+    fs = get_file_service()
+    code_path = Path(LOCAL_STORAGE_FOLDER) / session_id / CODE_FNAME
+    if not await fs.exists(code_path):
+        raise HTTPException(
+            status_code=404, detail=f"Structure not found for session {session_id}"
+        )
+
+    try:
+        structure_data = await fs.read_json(code_path)
+        schem_bytes = await asyncio.to_thread(structure_to_schem, structure_data)
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"Error building schematic: {str(e)}"
+        ) from e
+
+    filename = f"minecraftlm-{session_id[:8]}.schem"
+    return Response(
+        content=schem_bytes,
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.get("/sessions/{session_id}/thumbnail")
