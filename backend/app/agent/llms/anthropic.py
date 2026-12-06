@@ -10,12 +10,13 @@ import anthropic
 from app.agent.llms.base import BaseLLMService, StreamChunk, ThinkingLevel
 from app.config import settings
 
-# Thinking budget mapping for Anthropic
 MAX_TOKENS = 64000
-ANTHROPIC_THINKING_BUDGETS = {
-    "low": 1024,
-    "med": 10000,
-    "high": 32000,
+
+# Thinking level -> effort (adaptive thinking, Claude 4.6+ / 5.x models)
+ANTHROPIC_EFFORT_LEVELS = {
+    "low": "low",
+    "med": "medium",
+    "high": "high",
 }
 
 
@@ -24,17 +25,12 @@ class AnthropicService(BaseLLMService):
 
     def __init__(
         self,
-        model_id: str = "claude-opus-4-5-20251101",
+        model_id: str = "claude-sonnet-5-5",
         thinking_level: ThinkingLevel = "med",
     ):
         super().__init__(model_id, thinking_level)
         self.client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key)
 
-    def _is_reasoning_model(self) -> bool:
-        """Check if the model supports thinking."""
-        return any(
-            x in self.model_id for x in ("claude-3", "claude-sonnet-4", "claude-opus-4")
-        )
 
     def _convert_tools(self, tools: list[dict]) -> list[dict]:
         """Convert OpenAI-style tool specs to Anthropic format."""
@@ -156,15 +152,14 @@ class AnthropicService(BaseLLMService):
         if anthropic_tools:
             request_params["tools"] = anthropic_tools
 
-        # Enable extended thinking for Claude 3+ and Claude 4+ models
-        if self._is_reasoning_model():
-            if self.thinking_level not in ANTHROPIC_THINKING_BUDGETS:
-                raise ValueError(f"Invalid thinking level: {self.thinking_level}")
-
-            request_params["thinking"] = {
-                "type": "enabled",
-                "budget_tokens": ANTHROPIC_THINKING_BUDGETS[self.thinking_level],
-            }
+        # Adaptive thinking; the Reasoning setting maps to effort.
+        # "summarized" returns readable thinking text so it can be shown and replayed.
+        if self.thinking_level not in ANTHROPIC_EFFORT_LEVELS:
+            raise ValueError(f"Invalid thinking level: {self.thinking_level}")
+        request_params["thinking"] = {"type": "adaptive", "display": "summarized"}
+        request_params["extra_body"] = {
+            "output_config": {"effort": ANTHROPIC_EFFORT_LEVELS[self.thinking_level]}
+        }
 
         # Track current block type and accumulate tool input
         current_block_type = None
