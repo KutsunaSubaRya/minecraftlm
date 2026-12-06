@@ -2,6 +2,11 @@
 
 ### Build 3D Minecraft Worlds from Text
 
+> **✨ Fork Enhancements:**
+> This fork builds upon the original [MinecraftLM](https://github.com/mattzh72/minecraft-schematic-gen) project with the following updates:
+> - **`.schem` File Export:** Added support for downloading generated builds directly as `.schem` (schematic) files.
+> - **Updated Anthropic Models:** Replaced deprecated model IDs with `claude-sonnet-5-5` and `claude-haiku-5-5` to prevent 404 API errors.
+
 Project Team: [Matt Zhou](https://x.com/Mattzh1314), [Johnathan Chiu](https://x.com/johnathanchewy), [Preston Bourne](https://x.com/prestonb0urne), [Avinash Jain](https://x.com/avinashj_)
 
 [![GPLv3 License](https://img.shields.io/badge/License-gplv3-blue.svg)](LICENSE)
@@ -91,7 +96,7 @@ You'll need these installed on your machine:
 
 **1. Clone the repository**
 ```bash
-git clone https://github.com/mattzh72/minecraftlm.git
+git clone https://github.com/KutsunaSubaRya/minecraftlm.git
 cd minecraftlm
 ```
 
@@ -170,7 +175,7 @@ The app will automatically detect which providers you've configured and show onl
 
 | Provider     | Available Models                  |
 |--------------|-----------------------------------|
-| **Anthropic**| Claude Opus 4.5, Claude Sonnet 4.5 |
+| **Anthropic**| Claude Sonnet 5.5, Claude Haiku 5.5 |
 | **OpenAI**   | GPT-5.2                           |
 | **Google**   | Gemini 3 Pro, Gemini Flash        |
 
