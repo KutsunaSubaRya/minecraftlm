@@ -3,7 +3,8 @@ import { listSessionsResponseSchema, storeSessionSchema } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/store";
 import { useEffect, useState } from "react";
-import { FiTrash2 } from "react-icons/fi";
+import { FiDownload, FiTrash2 } from "react-icons/fi";
+import { downloadSchematic } from "@/lib/download";
 import { useNavigate } from "react-router-dom";
 import { BlockAnimation } from "./BlockAnimation";
 import { PromptBox } from "./PromptBox";
@@ -213,21 +214,47 @@ export function ProjectsPage() {
                   {/* Gradient overlay for text readability */}
                   <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/50 via-black/20 to-transparent pointer-events-none" />
 
-                  {/* Delete button - visible on hover */}
-                  <button
-                    onClick={(e) => handleDeleteSession(e, session.session_id)}
+                  {/* Action buttons - visible on hover */}
+                  <div
                     className={cn(
-                      "absolute top-3 left-3 p-2 rounded-full",
-                      "bg-black/50 backdrop-blur-sm",
-                      "text-white/60 hover:text-red-400 hover:bg-black/70",
+                      "absolute top-3 left-3 flex gap-1.5",
                       "opacity-0 group-hover:opacity-100",
                       "transition-all duration-200",
                       "z-10"
                     )}
-                    aria-label="Delete project"
                   >
-                    <FiTrash2 size={14} />
-                  </button>
+                    <button
+                      onClick={(e) => handleDeleteSession(e, session.session_id)}
+                      className={cn(
+                        "p-2 rounded-full",
+                        "bg-black/50 backdrop-blur-sm",
+                        "text-white/60 hover:text-red-400 hover:bg-black/70",
+                        "transition-all duration-200"
+                      )}
+                      aria-label="Delete project"
+                      title="Delete project"
+                    >
+                      <FiTrash2 size={14} />
+                    </button>
+                    {session.has_structure && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation(); // Prevent triggering the card click
+                          downloadSchematic(session.session_id);
+                        }}
+                        className={cn(
+                          "p-2 rounded-full",
+                          "bg-black/50 backdrop-blur-sm",
+                          "text-white/60 hover:text-white hover:bg-black/70",
+                          "transition-all duration-200"
+                        )}
+                        aria-label="Download .schem"
+                        title="Download .schem"
+                      >
+                        <FiDownload size={14} />
+                      </button>
+                    )}
+                  </div>
 
                   {/* Metadata overlay */}
                   <div className="absolute top-0 right-0 p-3 text-white">
