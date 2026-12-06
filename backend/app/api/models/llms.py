@@ -10,8 +10,8 @@ AVAILABLE_MODELS = {
         "gpt-5.2",
     ],
     "anthropic": [
-        "claude-opus-4-5-20251101",
-        "claude-sonnet-4-5-20250929",
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5",
     ],
 }
 
